@@ -1,0 +1,25 @@
+# Core dependencies
+requests==2.31.0
+urllib3==2.1.0
+python-dotenv==1.0.0
+
+# Rate limiting and retries
+tenacity==8.2.3
+ratelimit==2.2.1
+
+# Data processing
+jsonlines==4.0.0
+python-dateutil==2.8.2
+
+# HTML parsing (if needed for fallback)
+beautifulsoup4==4.12.2
+lxml==4.9.3
+
+# Logging and monitoring
+colorlog==6.8.0
+tqdm==4.66.1
+
+# Testing (optional)
+pytest==7.4.3
+pytest-cov==4.1.0
+responses==0.24.1
