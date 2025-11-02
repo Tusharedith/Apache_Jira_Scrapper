@@ -5,6 +5,7 @@ A production-ready web scraping system for extracting public issue data from Apa
 ## 🎯 Features
 
 - **REST API Integration**: Uses Jira REST API v2 (not HTML scraping) for reliable data extraction
+- **FastAPI Server**: Simple REST endpoints for remote scraping and data retrieval
 - **Fault Tolerant**: Automatic retries with exponential backoff, checkpoint-based resumability
 - **Rate Limiting**: Configurable rate limiting to respect API limits
 - **Data Transformation**: Cleans and structures data with derived ML tasks (summarization, classification, Q&A)
@@ -78,25 +79,138 @@ RATE_LIMIT=2
 
 ## 🚀 Usage
 
-### Scrape All Issues (Default)
+### Option 1: Command Line Interface
+
+#### Scrape All Issues (Default)
 
 ```bash
-python scraper.py
+python main.py
 ```
 
 This will scrape **ALL available issues** from HARMONY, KAFKA, and BEAM projects.
 
-### Scrape Specific Projects
+#### Scrape Specific Projects
 
 ```bash
-python scraper.py FLINK,CASSANDRA,HIVE
+python main.py KAFKA,HARMONY
 ```
 
-### Resume After Interruption
+#### Resume After Interruption
 
 The scraper automatically saves checkpoints. Just run again:
 ```bash
-python scraper.py
+python main.py
+```
+
+### Option 2: FastAPI Server (Recommended)
+
+#### Start the API Server
+
+```bash
+python start_api.py
+```
+
+Server will start on: `http://127.0.0.1:8000`
+
+#### API Endpoints
+
+**Scraping (Background Tasks):**
+```bash
+# Scrape specific projects
+POST http://127.0.0.1:8000/scrape/kafka
+POST http://127.0.0.1:8000/scrape/harmony
+POST http://127.0.0.1:8000/scrape/beam
+
+# Scrape all projects at once
+POST http://127.0.0.1:8000/scrape/all
+```
+
+**Get Data:**
+```bash
+# Get 5 sample issues (default)
+GET http://127.0.0.1:8000/get/kafka
+GET http://127.0.0.1:8000/get/harmony
+GET http://127.0.0.1:8000/get/beam
+
+# Get custom number of issues
+GET http://127.0.0.1:8000/get/kafka?limit=10    # Get 10 issues
+GET http://127.0.0.1:8000/get/kafka?limit=100   # Get 100 issues
+GET http://127.0.0.1:8000/get/kafka?limit=0     # Get ALL issues
+
+# Get summary of all projects
+GET http://127.0.0.1:8000/get/all
+```
+
+**Root Endpoint:**
+```bash
+GET http://127.0.0.1:8000/                      # API info and available endpoints
+```
+
+#### Interactive API Documentation
+
+Visit `http://127.0.0.1:8000/docs` for Swagger UI with interactive testing
+
+#### Postman Testing
+
+**Quick Test Flow:**
+1. **Start server**: `python start_api.py`
+2. **Scrape a project**: `POST http://127.0.0.1:8000/scrape/kafka`
+3. **Check data**: `GET http://127.0.0.1:8000/get/kafka`
+
+**Available Endpoints:**
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/scrape/kafka` | Start scraping KAFKA project (background) |
+| POST | `/scrape/all` | Start scraping all projects (background) |
+| GET | `/get/kafka` | Get KAFKA data (default: 5 samples) |
+| GET | `/get/kafka?limit=100` | Get 100 KAFKA issues |
+| GET | `/get/kafka?limit=0` | Get ALL KAFKA issues |
+| GET | `/get/all` | Get summary of all projects |
+| GET | `/` | API info and available endpoints |
+
+**Example Request - Start Scraping:**
+```bash
+POST http://127.0.0.1:8000/scrape/kafka
+```
+
+**Response:**
+```json
+{
+  "message": "Scraping started for KAFKA",
+  "project": "KAFKA",
+  "status": "started"
+}
+```
+
+**Example Request - Get Data:**
+```bash
+GET http://127.0.0.1:8000/get/kafka?limit=10
+```
+
+**Response:**
+```json
+{
+  "project": "KAFKA",
+  "total_issues": 18585,
+  "issues_with_comments": 8234,
+  "returned_count": 10,
+  "data": [
+    {
+      "metadata": {
+        "issue_key": "KAFKA-12345",
+        "title": "Issue title",
+        "project": "KAFKA",
+        "issue_type": "Bug",
+        "status": "Resolved",
+        "priority": "Major"
+      },
+      "description": "...",
+      "comments": [...],
+      "derived_tasks": [...]
+    }
+  ],
+  "output_file": "D:\\Scrapping_Project\\output\\KAFKA_issues.jsonl"
+}
 ```
 
 ### Analyze Results
@@ -160,20 +274,33 @@ The scraper handles:
 
 ```
 Scrapping_Project/
-├── config.py              # Configuration management
-├── logger.py              # Logging utilities  
-├── checkpoint.py          # State management
-├── jira_client.py         # API client with retries
-├── transformer.py         # Data transformation
-├── scraper.py             # Main orchestrator
-├── setup_check.py         # Environment verification
-├── requirements.txt       # Dependencies
-├── .env.example          # Config template
-├── examples/             # Example scripts
-├── tests/                # Unit tests
-├── output/               # JSONL output (auto-created)
-├── checkpoints/          # Resume state (auto-created)
-└── logs/                 # Log files (auto-created)
+├── src/
+│   ├── core/                  # Core scraping modules
+│   │   ├── scraper.py         # Main orchestrator
+│   │   ├── jira_client.py     # API client with retries
+│   │   ├── transformer.py     # Data transformation
+│   │   ├── checkpoint.py      # State management
+│   │   ├── config.py          # Configuration
+│   │   └── logger.py          # Logging utilities
+│   └── api/                   # FastAPI application
+│       └── api.py             # API endpoints & routes
+├── main.py                    # CLI entry point
+├── start_api.py               # API server entry point
+├── requirements.txt           # Dependencies
+├── .env.example               # Config template
+├── .env                       # Your configuration (create from .env.example)
+├── output/                    # JSONL output files (auto-created)
+│   ├── KAFKA_issues.jsonl
+│   ├── BEAM_issues.jsonl
+│   └── HARMONY_issues.jsonl
+├── checkpoints/               # Resume state (auto-created)
+│   ├── KAFKA_checkpoint.json
+│   ├── BEAM_checkpoint.json
+│   └── HARMONY_checkpoint.json
+└── logs/                      # Log files (auto-created)
+    ├── jira_scraper_KAFKA.log
+    ├── jira_scraper_BEAM.log
+    └── jira_scraper_HARMONY.log
 ```
 
 ## 🎓 Technical Approach
@@ -211,12 +338,5 @@ The scraper handles HTTP 429 automatically. You can also:
 - Reduce `RATE_LIMIT` in `.env`
 - Add Jira credentials for higher limits
 
-## 📞 Support
-
-- Check logs in `logs/` directory
-- Review checkpoint state in `checkpoints/`
-- Run setup check: `python setup_check.py`
-
----
 
 **Built with Python for efficient, fault-tolerant data scraping**

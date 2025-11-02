@@ -10,7 +10,7 @@ from tenacity import (
 )
 import logging
 
-from config import Config
+from .config import Config
 
 class JiraAPIClient:
     """Client for interacting with Jira REST API."""

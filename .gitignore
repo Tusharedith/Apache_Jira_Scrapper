@@ -37,16 +37,19 @@ env/
 .env
 .env.local
 
-# Data and logs
-data/
+# Data and logs (but keep directories)
 logs/
 *.log
-checkpoint.json
-state.json
 
-# Output files
+# Checkpoints (but keep directory)
+checkpoints/
+
+# Output files (but keep directory)
 output/
 *.jsonl
+
+# Backup/dump folders
+dump/
 
 # OS
 .DS_Store

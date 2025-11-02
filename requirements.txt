@@ -19,7 +19,7 @@ lxml==4.9.3
 colorlog==6.8.0
 tqdm==4.66.1
 
-# Testing (optional)
-pytest==7.4.3
-pytest-cov==4.1.0
-responses==0.24.1
+# FastAPI
+fastapi==0.104.1
+uvicorn==0.24.0
+pydantic==2.5.0

@@ -5,7 +5,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class Config:
-    BASE_DIR = Path(__file__).parent
+    # Base directory is project root (2 levels up from this file)
+    BASE_DIR = Path(__file__).parent.parent.parent
     
     JIRA_BASE_URL = os.getenv('JIRA_BASE_URL', 'https://issues.apache.org/jira')
     JIRA_API_PATH = '/rest/api/2'

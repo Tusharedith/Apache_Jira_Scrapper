@@ -4,11 +4,11 @@ from pathlib import Path
 from typing import List, Optional
 from tqdm import tqdm
 
-from config import Config
-from logger import setup_logger
-from checkpoint import CheckpointManager
-from jira_client import JiraAPIClient
-from transformer import DataTransformer
+from .config import Config
+from .logger import setup_logger
+from .checkpoint import CheckpointManager
+from .jira_client import JiraAPIClient
+from .transformer import DataTransformer
 
 
 class JiraScraper:
